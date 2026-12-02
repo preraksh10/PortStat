@@ -3,7 +3,7 @@
 Annotations show on the workflow run and on pull request diffs, so a failing
 test is visible without opening the full log.
 
-Usage: python scripts/annotate_test_failures.py test-output.txt
+Usage: python .github/scripts/annotate_test_failures.py test-output.txt
 """
 
 from __future__ import annotations

@@ -27,4 +27,4 @@ jobs:
       - name: Annotate failures
         if: failure()
         shell: bash
-        run: python scripts/annotate_test_failures.py test-output.txt
+        run: python .github/scripts/annotate_test_failures.py test-output.txt
