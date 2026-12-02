@@ -1,0 +1,6 @@
+"""Top-level launcher: ``python portstat.py`` and the Nuitka build entry point."""
+
+from src.main import main
+
+if __name__ == "__main__":
+    raise SystemExit(main())

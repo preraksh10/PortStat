@@ -1,0 +1,26 @@
+name: branch-policy
+
+# main only accepts pull requests from this repository's develop branch.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  main-only-from-develop:
+    name: main-only-from-develop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the pull request source branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REF" != "develop" ] || [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "::error::Pull requests into main must come from $BASE_REPO:develop (got $HEAD_REPO:$HEAD_REF). Open your pull request against develop instead."
+            exit 1
+          fi
+          echo "Source branch is develop."

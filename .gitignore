@@ -1,0 +1,33 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.dist/
+*.build/
+*.onefile-build/
+*.exe
+
+# Local portable runtime config (keep user preferences untracked)
+config.json
+
+# IDE settings
+.vscode/
+.idea/
+# Private planning notes
+PLAN.md
+
+# Config temp / recovery files
+config.tmp
+config.corrupt.json
+
+# Runtime log (rotated)
+portstat.log
+portstat.log.*
+
+# Build output (scripts/build.py)
+build/
