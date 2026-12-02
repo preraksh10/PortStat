@@ -125,6 +125,23 @@ class LoggingTests(unittest.TestCase):
         assert path is not None
         self.assertIn("hello from test", path.read_text(encoding="utf-8"))
 
+    @unittest.skipUnless(sys.platform == "win32", "8.3 short paths are Windows-only")
+    def test_short_and_long_path_share_one_handler(self) -> None:
+        import ctypes
+
+        long_dir = Path(self._dir.name) / "long directory name"
+        long_dir.mkdir()
+        buf = ctypes.create_unicode_buffer(1024)
+        ctypes.windll.kernel32.GetShortPathNameW(str(long_dir), buf, len(buf))
+        if not buf.value or Path(buf.value) == long_dir:
+            self.skipTest("8.3 short names are disabled on this volume")
+        setup_logging(Path(buf.value))
+        setup_logging(long_dir)
+        file_handlers = [
+            h for h in logging.getLogger("src").handlers if isinstance(h, logging.FileHandler)
+        ]
+        self.assertEqual(len(file_handlers), 1)
+
     def test_save_failure_is_logged(self) -> None:
         manager = ConfigManager(Path(self._dir.name) / "config.json")
         manager.config_path = Path(self._dir.name) / "missing-dir" / "config.json"
