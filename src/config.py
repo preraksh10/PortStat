@@ -139,7 +139,8 @@ def setup_logging(log_dir: Path | None = None, level: int = logging.INFO) -> Pat
     for handler in package_logger.handlers:
         if (
             isinstance(handler, logging.handlers.RotatingFileHandler)
-            and Path(handler.baseFilename) == log_path.resolve()
+            # Resolve both: baseFilename keeps 8.3 short names (C:\Users\RUNNER~1).
+            and Path(handler.baseFilename).resolve() == log_path.resolve()
         ):
             return log_path
 
