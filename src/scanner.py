@@ -261,9 +261,8 @@ class PortScanner:
                 proc = psutil.Process(pid)
                 with proc.oneshot():
                     name = proc.name()
-                    if cfg.hide_system_noise and name.lower() in ignored_exes:
-                        if not is_dev:
-                            continue
+                    if cfg.hide_system_noise and name.lower() in ignored_exes and not is_dev:
+                        continue
 
                     try:
                         cmdline = proc.cmdline()

@@ -26,7 +26,7 @@ def main() -> int:
     output = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
     found = 0
     for match in HEADER.finditer(output):
-        kind, test, where = match.groups()
+        kind, _test, where = match.groups()
         body_start = SEPARATOR.search(output, match.end())
         body_start_pos = body_start.end() if body_start else match.end()
         body_end = SEPARATOR.search(output, body_start_pos)

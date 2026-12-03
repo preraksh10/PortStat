@@ -203,7 +203,7 @@ def _as_bool(value: Any) -> bool:
 def _as_number(value: Any, minimum: float, maximum: float) -> float:
     """Parse a finite number (or numeric string) and clamp it to a range."""
     if isinstance(value, bool):
-        raise ValueError(f"expected a number, got {value!r}")
+        raise TypeError(f"expected a number, got {value!r}")
     number = float(value)
     if not math.isfinite(number):
         raise ValueError(f"expected a finite number, got {value!r}")
@@ -213,12 +213,12 @@ def _as_number(value: Any, minimum: float, maximum: float) -> float:
 def _as_ports(value: Any) -> list[int]:
     """Parse a list of TCP ports, dropping invalid items instead of failing."""
     if not isinstance(value, list):
-        raise ValueError(f"expected a list of ports, got {value!r}")
+        raise TypeError(f"expected a list of ports, got {value!r}")
     ports: set[int] = set()
     for item in value:
         try:
             if isinstance(item, bool):
-                raise ValueError
+                raise TypeError
             port = int(item)
         except (TypeError, ValueError):
             log.warning("config: ignoring invalid pinned port %r", item)
@@ -233,7 +233,7 @@ def _as_ports(value: Any) -> list[int]:
 def _as_exe_names(value: Any) -> list[str]:
     """Parse a list of executable names, lowercased; non-strings are dropped."""
     if not isinstance(value, list):
-        raise ValueError(f"expected a list of executable names, got {value!r}")
+        raise TypeError(f"expected a list of executable names, got {value!r}")
     return [item.strip().lower() for item in value if isinstance(item, str) and item.strip()]
 
 
@@ -321,8 +321,8 @@ class ConfigManager:
         try:
             raw_data = json.loads(self.config_path.read_text(encoding="utf-8"))
             if not isinstance(raw_data, dict):
-                raise ValueError("config root must be a JSON object")
-        except (OSError, ValueError) as exc:
+                raise TypeError("config root must be a JSON object")
+        except (OSError, TypeError, ValueError) as exc:
             log.warning("config: %s is unreadable (%s); using defaults", self.config_path, exc)
             self._backup_corrupt_file()
             return AppConfig()

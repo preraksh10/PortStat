@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 import ctypes
 import ctypes.wintypes
-import os
 import logging
+import os
 import sys
 import threading
 from collections.abc import Callable
