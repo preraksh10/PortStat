@@ -3,8 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Google Search Console: add https://preraksh10.github.io/PortStat/ as a URL-prefix property,
-     choose "HTML tag", and paste the tag it gives you on the next line. -->
 <meta name="google-site-verification" content="25fTqyCpfwrvKPIYFcDBVdmFlgUD_koYYHGKuOIgaok" />
 <!-- Bing Webmaster Tools: easiest is "Import from Google Search Console". Or paste its tag here: -->
 <!-- <meta name="msvalidate.01" content="PASTE-YOUR-TOKEN-HERE" /> -->
@@ -15,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="256x256" href="img/icon.png">
 <link rel="apple-touch-icon" href="img/icon.png">
-<meta name="theme-color" content="#0e0f13">
+<meta name="theme-color" content="#0b0d12">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PortStat">
 <meta property="og:title" content="PortStat – see and stop what's using a port on Windows">
@@ -30,165 +28,409 @@
 <meta name="twitter:description" content="Port 3000 already in use? One click to open, restart or kill the local server behind it.">
 <meta name="twitter:image" content="https://preraksh10.github.io/PortStat/img/og.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"PortStat","operatingSystem":"Windows 10, Windows 11","applicationCategory":"DeveloperApplication","description":"Windows system-tray app to see which process is using a TCP port and open, restart or stop local dev servers in one click.","softwareVersion":"1.0.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Prerak Shah","url":"https://github.com/preraksh10"},"downloadUrl":"https://github.com/preraksh10/PortStat/releases/latest","codeRepository":"https://github.com/preraksh10/PortStat","screenshot":"https://preraksh10.github.io/PortStat/img/og.png","image":"https://preraksh10.github.io/PortStat/img/icon.png"}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"PortStat","operatingSystem":"Windows 10, Windows 11","applicationCategory":"DeveloperApplication","description":"Windows system-tray app to see which process is using a TCP port and open, restart or stop local dev servers in one click.","softwareVersion":"1.0.0","fileSize":"13.4 MB","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Prerak Shah","url":"https://github.com/preraksh10"},"downloadUrl":"https://github.com/preraksh10/PortStat/releases/latest/download/PortStat.exe","codeRepository":"https://github.com/preraksh10/PortStat","screenshot":"https://preraksh10.github.io/PortStat/img/screenshot.png","image":"https://preraksh10.github.io/PortStat/img/icon.png"}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"How do I find which process is using a port on Windows?","acceptedAnswer":{"@type":"Answer","text":"Without tools: run netstat -ano | findstr :3000 in a terminal, note the PID in the last column, then look it up with tasklist /FI \"PID eq 1234\". With PortStat: open it from the tray (or press Ctrl+Alt+P) and every listening port is listed with its process, PID, command line and project folder."}},
 {"@type":"Question","name":"How do I fix EADDRINUSE / port 3000 is already in use on Windows?","acceptedAnswer":{"@type":"Answer","text":"Another process is already listening on that port, often an old dev server. Stop it with taskkill /PID <pid> /F, or in PortStat click Kill on that port. You can also run PortStat.exe --kill 3000 from a terminal."}},
 {"@type":"Question","name":"Why does my dev server come back after I kill it?","acceptedAnswer":{"@type":"Answer","text":"Watchers such as nodemon, uvicorn --reload or Django's autoreloader restart the server when it exits. Killing only the process on the port lets them respawn it. PortStat detects the watcher and stops it together with the server."}},
+{"@type":"Question","name":"Windows says \"Windows protected your PC\". Is PortStat safe?","acceptedAnswer":{"@type":"Answer","text":"PortStat isn't code-signed yet, so Windows SmartScreen warns about any new unsigned exe. Click More info, then Run anyway. The exe is built from the public source by GitHub Actions, and each release includes SHA256SUMS.txt so you can check the download."}},
 {"@type":"Question","name":"Does PortStat work with Docker and WSL?","acceptedAnswer":{"@type":"Answer","text":"Yes. Ports published by Docker are shown with the container name and stopped with docker stop. PortStat never kills Docker Desktop's backend or WSL's port relay, which would break every container and WSL port at once."}},
-{"@type":"Question","name":"Is PortStat free and safe to run?","acceptedAnswer":{"@type":"Answer","text":"PortStat is free and open source under the MIT license. It never terminates critical Windows processes such as lsass.exe or svchost.exe, makes no network calls, and stores its settings next to the exe."}}
+{"@type":"Question","name":"Is PortStat free?","acceptedAnswer":{"@type":"Answer","text":"Yes. PortStat is free and open source under the MIT license, with no account, no telemetry and no network calls. It never terminates critical Windows processes such as lsass.exe or svchost.exe."}}
 ]}
 </script>
 <style>
-  :root { --bg:#0e0f13; --fg:#f2f2f7; --muted:#a1a1a8; --card:#15161a; --line:rgba(255,255,255,.08); --accent:#4c8dff; --danger:#e5484d; color-scheme: dark; }
+  :root {
+    --bg:#0b0d12; --bg2:#10131a; --fg:#eef0f5; --muted:#9aa1ad; --card:#141821; --card2:#181d28;
+    --line:rgba(255,255,255,.08); --accent:#4c8dff; --accent2:#7aa9ff; --ok:#3ecf8e; --bad:#ff6b6b; --warn:#f5b84b;
+    --mono: Consolas, "Cascadia Mono", "SF Mono", Menlo, monospace;
+    color-scheme: dark;
+  }
   * { box-sizing: border-box; }
-  body { margin:0; font: 16px/1.55 "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; background: radial-gradient(1200px 600px at 50% -200px, #1b2a52 0%, var(--bg) 60%); color: var(--fg); }
-  a { color: var(--accent); text-decoration: none; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; font: 16px/1.6 "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; background: var(--bg); color: var(--fg); }
+  a { color: var(--accent2); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
-  nav { display:flex; align-items:center; gap:10px; padding:20px 0; font-weight:600; }
-  nav img { width:28px; height:28px; }
-  nav .sp { flex:1; }
-  nav a.gh { color: var(--muted); font-weight:500; margin-left: 18px; }
-  header { text-align:center; padding: 48px 0 36px; }
-  header img.logo { width: 96px; height: 96px; }
-  h1 { font-size: clamp(32px, 5vw, 52px); line-height:1.1; margin: 16px 0 12px; letter-spacing: -1px; }
-  .sub { color: var(--muted); font-size: 19px; max-width: 720px; margin: 0 auto 28px; }
-  .cta { display:inline-flex; gap:12px; flex-wrap:wrap; justify-content:center; }
-  .btn { display:inline-flex; align-items:center; gap:8px; padding: 12px 22px; border-radius: 10px; font-weight:600; }
-  .btn:hover { text-decoration: none; filter: brightness(1.1); }
-  .btn.primary { background: var(--accent); color:#0b0d12; }
-  .btn.ghost { border:1px solid var(--line); color: var(--fg); }
-  .note { color: var(--muted); font-size: 13px; margin-top: 12px; }
-  .shot { margin: 40px auto 0; max-width: 860px; border-radius: 12px; overflow:hidden; border:1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.55); }
-  .shot img { display:block; width:100%; height:auto; }
-  section { padding: 64px 0 0; }
-  h2 { font-size: 28px; margin: 0 0 20px; text-align:center; letter-spacing:-.3px; }
-  .lead { color: var(--muted); text-align:center; max-width: 720px; margin: -8px auto 24px; }
-  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
-  .f { background: var(--card); border:1px solid var(--line); border-radius: 12px; padding: 18px; }
-  .f b { display:block; margin-bottom:4px; }
-  .f span { color: var(--muted); font-size: 15px; }
-  .two { display:grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .two figure { margin:0; }
-  .two figcaption { color: var(--muted); font-size: 14px; text-align:center; margin-top: 8px; }
-  .two img { width:100%; height:auto; border-radius: 10px; border:1px solid var(--line); }
-  table { margin: 0 auto; border-collapse: collapse; color: var(--muted); font-size: 15px; }
-  td, th { padding: 6px 14px; border-bottom: 1px solid var(--line); }
-  td:first-child { color: var(--fg); }
-  th { color: var(--fg); font-weight: 600; text-align: left; }
-  table.cmp td:not(:first-child), table.cmp th:not(:first-child) { text-align: center; }
-  .yes { color: #46c37b; font-weight: 700; }
-  kbd { font: 13px Consolas, "SF Mono", Menlo, monospace; background: var(--card); border:1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--fg); }
-  ol { max-width: 720px; margin: 0 auto; color: var(--muted); }
-  ol li { margin-bottom: 10px; } ol b { color: var(--fg); }
-  code { font-family: Consolas, "SF Mono", Menlo, monospace; background: var(--card); padding: 2px 6px; border-radius: 5px; font-size: 14px; color: var(--fg); }
-  pre { max-width: 720px; margin: 0 auto; background: var(--card); border:1px solid var(--line); border-radius: 10px; padding: 14px 18px; overflow-x: auto; font: 14px/1.6 Consolas, "SF Mono", Menlo, monospace; }
-  pre .c { color: var(--muted); }
-  .faq { max-width: 760px; margin: 0 auto; }
-  details { background: var(--card); border:1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
-  summary { cursor: pointer; font-weight: 600; }
-  details p { color: var(--muted); margin: 10px 0 0; }
-  footer { text-align:center; color: var(--muted); font-size: 14px; padding: 64px 0 40px; }
-  @media (max-width: 720px) { .two { grid-template-columns: 1fr; } .wrap { padding: 0 16px; } nav a.gh { margin-left: 10px; } }
+  img { max-width: 100%; height: auto; }
+  code, kbd { font-family: var(--mono); }
+  code { background: var(--card2); padding: 1px 6px; border-radius: 5px; font-size: .9em; }
+  kbd { font-size: 13px; background: var(--card2); border:1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; color: var(--fg); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+  /* nav */
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(11,13,18,.8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display:flex; align-items:center; gap: 22px; height: 62px; }
+  nav .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size: 17px; color: var(--fg); }
+  nav .brand img { width:28px; height:28px; }
+  nav .links { display:flex; gap: 22px; margin-left: auto; align-items:center; }
+  nav .links a { color: var(--muted); font-size: 15px; }
+  nav .links a:hover { color: var(--fg); text-decoration: none; }
+
+  /* buttons */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; padding: 13px 24px; border-radius: 10px; font-weight:600; font-size: 16px; border: 1px solid transparent; cursor: pointer; transition: transform .12s, filter .12s, background .12s; }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); filter: brightness(1.08); }
+  .btn.primary { background: linear-gradient(180deg, #5b97ff, #3b7af0); color:#fff; box-shadow: 0 8px 30px rgba(76,141,255,.35); }
+  .btn.ghost { border-color: var(--line); color: var(--fg); background: rgba(255,255,255,.03); }
+  .btn.small { padding: 8px 16px; font-size: 14px; }
+  .btn.big { padding: 16px 30px; font-size: 18px; }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; padding: 72px 0 56px; }
+  .hero::before { content:""; position:absolute; inset: -200px -10% auto; height: 700px; background: radial-gradient(600px 380px at 75% 30%, rgba(76,141,255,.22), transparent 70%), radial-gradient(500px 300px at 10% 10%, rgba(62,207,142,.10), transparent 70%); pointer-events:none; }
+  .hero .wrap { position: relative; display:grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items:center; }
+  .eyebrow { display:inline-flex; gap:8px; align-items:center; font-size: 13px; color: var(--muted); border:1px solid var(--line); border-radius: 999px; padding: 5px 12px; background: rgba(255,255,255,.03); }
+  .eyebrow b { color: var(--ok); font-weight: 600; }
+  h1 { font-size: clamp(36px, 4.6vw, 56px); line-height: 1.07; letter-spacing: -1.5px; margin: 18px 0 18px; }
+  h1 .hl { background: linear-gradient(90deg, #7aa9ff, #3ecf8e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); font-size: 19px; margin: 0 0 30px; max-width: 540px; }
+  .cta { display:flex; gap:12px; flex-wrap: wrap; }
+  .meta { margin-top: 14px; color: var(--muted); font-size: 13.5px; display:flex; gap: 14px; flex-wrap: wrap; }
+  .meta span::before { content: "✓ "; color: var(--ok); }
+
+  /* window frame */
+  .window { border-radius: 12px; overflow:hidden; border: 1px solid rgba(255,255,255,.12); background: #1c1f26; box-shadow: 0 40px 100px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.4); }
+  .window .bar { display:flex; align-items:center; gap: 8px; height: 34px; padding: 0 12px; background: #20242c; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+  .window .bar img { width: 16px; height: 16px; }
+  .window .bar .ctl { margin-left:auto; display:flex; gap: 18px; color: #6b7280; font-size: 13px; }
+  .window img.content { display:block; width:100%; }
+
+  /* sections */
+  section { padding: 88px 0 0; }
+  .kicker { color: var(--accent2); font-weight: 600; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; text-align:center; }
+  h2 { font-size: clamp(28px, 3.2vw, 38px); letter-spacing: -.8px; line-height: 1.15; margin: 8px 0 12px; text-align:center; }
+  .lead { color: var(--muted); text-align:center; max-width: 680px; margin: 0 auto 40px; font-size: 17.5px; }
+
+  /* before / after */
+  .ba { display:grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .panel { background: var(--card); border:1px solid var(--line); border-radius: 14px; overflow:hidden; display:flex; flex-direction: column; }
+  .panel h3 { margin:0; padding: 14px 18px; font-size: 15px; display:flex; align-items:center; gap: 10px; border-bottom: 1px solid var(--line); }
+  .tag { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; letter-spacing: .3px; }
+  .tag.bad { background: rgba(255,107,107,.14); color: var(--bad); }
+  .tag.ok { background: rgba(62,207,142,.14); color: var(--ok); }
+  .term { margin:0; padding: 16px 18px; font: 13.5px/1.75 var(--mono); color: #c9cfda; white-space: pre-wrap; word-break: break-word; flex: 1; background: #0d1016; }
+  .term .p { color: var(--accent2); }
+  .term .e { color: var(--bad); }
+  .term .c { color: #6b7380; }
+  .term .o { color: var(--ok); }
+  .steps-mini { list-style: none; margin:0; padding: 18px; display:grid; gap: 12px; flex:1; }
+  .steps-mini li { display:flex; gap: 12px; align-items:flex-start; color: var(--muted); }
+  .steps-mini li b { color: var(--fg); }
+  .steps-mini .n { flex:none; width: 26px; height: 26px; border-radius: 50%; display:grid; place-items:center; font-size: 13px; font-weight: 700; background: rgba(62,207,142,.15); color: var(--ok); }
+  .panel .foot { padding: 12px 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .panel .foot b.bad { color: var(--bad); } .panel .foot b.ok { color: var(--ok); }
+
+  /* how it works */
+  .how { display:grid; grid-template-columns: repeat(3, 1fr); gap: 22px; counter-reset: s; }
+  .how .s { background: var(--card); border:1px solid var(--line); border-radius: 14px; padding: 24px; position: relative; }
+  .how .s::before { counter-increment: s; content: counter(s); position:absolute; top: 20px; right: 22px; font-size: 44px; font-weight: 800; color: rgba(255,255,255,.06); line-height: 1; }
+  .how h3 { margin: 0 0 8px; font-size: 18px; }
+  .how p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  /* features */
+  .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .f { background: var(--card); border:1px solid var(--line); border-radius: 14px; padding: 22px; transition: border-color .15s, transform .15s; }
+  .f:hover { border-color: rgba(76,141,255,.4); transform: translateY(-2px); }
+  .f .ic { width: 40px; height: 40px; border-radius: 10px; display:grid; place-items:center; background: rgba(76,141,255,.12); color: var(--accent2); margin-bottom: 14px; }
+  .f .ic svg { width: 22px; height: 22px; }
+  .f h3 { margin: 0 0 6px; font-size: 17px; }
+  .f p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* screenshots */
+  .shots { display:grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .shots figure { margin:0; }
+  .shots figcaption { color: var(--muted); font-size: 14.5px; text-align:center; margin-top: 12px; }
+
+  /* compare */
+  .tbl { overflow-x: auto; }
+  table { margin: 0 auto; border-collapse: collapse; font-size: 15px; min-width: 640px; }
+  th, td { padding: 12px 16px; border-bottom: 1px solid var(--line); text-align: center; }
+  th { font-weight: 600; color: var(--muted); font-size: 14px; }
+  th.us { color: var(--fg); background: rgba(76,141,255,.10); border-radius: 10px 10px 0 0; }
+  td.us { background: rgba(76,141,255,.06); }
+  td:first-child, th:first-child { text-align: left; color: var(--fg); }
+  .y { color: var(--ok); font-weight: 700; } .no { color: #4b5260; }
+
+  /* download */
+  .dl { background: linear-gradient(180deg, #131a2a, #10141d); border:1px solid rgba(76,141,255,.25); border-radius: 18px; padding: 44px; display:grid; grid-template-columns: 1.1fr 1fr; gap: 44px; align-items: start; }
+  .dl h2 { text-align:left; margin-top: 0; }
+  .dl .lead { text-align:left; margin: 0 0 24px; }
+  .dl .facts { list-style:none; padding:0; margin: 22px 0 0; display:grid; gap: 8px; color: var(--muted); font-size: 14.5px; }
+  .dl .facts li::before { content: "✓"; color: var(--ok); margin-right: 8px; font-weight: 700; }
+  .box { background: rgba(0,0,0,.25); border:1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .box h4 { margin: 0 0 10px; font-size: 15px; }
+  .box ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14.5px; }
+  .box ol li { margin-bottom: 4px; } .box ol b { color: var(--fg); }
+  .cmd { display:flex; align-items:center; gap: 10px; background: #0b0e14; border:1px solid var(--line); border-radius: 8px; padding: 8px 8px 8px 14px; margin-top: 8px; }
+  .cmd code { flex:1; background: none; padding: 0; font-size: 13px; overflow-x: auto; white-space: nowrap; }
+  .copy { flex:none; background: var(--card2); color: var(--muted); border:1px solid var(--line); border-radius: 6px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; font-family: inherit; }
+  .copy:hover { color: var(--fg); }
+  .copy.done { color: var(--ok); }
+
+  /* faq */
+  .faq { max-width: 800px; margin: 0 auto; }
+  details { background: var(--card); border:1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; padding: 16px 20px; list-style: none; display:flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content: "+"; color: var(--muted); font-size: 20px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details p { color: var(--muted); margin: 0; padding: 0 20px 18px; }
+
+  /* footer */
+  .final { text-align:center; padding: 96px 0 0; }
+  .final p { color: var(--muted); margin: 0 0 26px; }
+  footer { margin-top: 88px; border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display:flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer a { color: var(--muted); } footer a:hover { color: var(--fg); }
+
+  .hero .wrap > *, .ba > *, .dl > *, .shots > *, .grid > *, .how > * { min-width: 0; }
+  @media (max-width: 940px) {
+    .hero .wrap, .ba, .dl, .shots { grid-template-columns: 1fr; }
+    .how, .grid { grid-template-columns: 1fr 1fr; }
+    .hero { padding-top: 48px; }
+    .dl { padding: 28px; }
+  }
+  @media (max-width: 620px) {
+    .how, .grid { grid-template-columns: 1fr; }
+    nav .links a.hide-sm { display:none; }
+    .wrap { padding: 0 16px; }
+    .btn.big { width: 100%; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <nav><img src="img/icon.png" alt=""> PortStat <span class="sp"></span><a class="gh" href="#faq">FAQ</a><a class="gh" href="https://github.com/preraksh10/PortStat">GitHub</a></nav>
-  <header>
-    <img class="logo" src="img/icon.png" alt="PortStat app icon" width="96" height="96">
-    <h1>Port 3000 already in use?<br>See what's on it. Stop it in one click.</h1>
-    <p class="sub">PortStat is a small Windows tray app that lists every local dev server listening on a TCP port, with its process, command and project folder. Open it in the browser, restart it, or kill it, without <code>netstat -ano</code> and <code>taskkill</code>.</p>
-    <div class="cta">
-      <a class="btn primary" href="https://github.com/preraksh10/PortStat/releases/latest">Download for Windows (.exe)</a>
-      <a class="btn ghost" href="https://github.com/preraksh10/PortStat">View source on GitHub</a>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/icon.png" alt="" width="28" height="28"> PortStat</a>
+    <div class="links">
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#features">Features</a>
+      <a class="hide-sm" href="#faq">FAQ</a>
+      <a class="hide-sm" href="https://github.com/preraksh10/PortStat">GitHub</a>
+      <a class="btn primary small" href="https://github.com/preraksh10/PortStat/releases/latest/download/PortStat.exe" data-dl>Download</a>
     </div>
-    <div class="note">Free and open source (MIT) · Windows 10/11 · portable, no installer · 13 MB</div>
-    <div class="shot"><img src="img/demo.gif" alt="PortStat listing local dev servers on ports 4000, 3000, 5173 and 8000 with Pin, Open, Restart and Kill buttons" width="860" height="612"></div>
-  </header>
+  </div>
+</nav>
 
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><b>Free</b> · open source · Windows 10 &amp; 11</span>
+      <h1>Port 3000 already in use?<br><span class="hl">Free it in one click.</span></h1>
+      <p class="sub">PortStat lives in your Windows tray and shows every local server that's holding a port: what it is, which project it belongs to, and buttons to open, restart or stop it.</p>
+      <div class="cta">
+        <a class="btn primary big" href="https://github.com/preraksh10/PortStat/releases/latest/download/PortStat.exe" data-dl>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+          Download PortStat.exe
+        </a>
+        <a class="btn ghost big" href="#how">See how it works</a>
+      </div>
+      <div class="meta"><span class="ver">Version 1.0.0</span><span class="size">13.4 MB</span><span>No installer</span><span>No account</span></div>
+    </div>
+    <div class="window">
+      <img class="content" src="img/demo.gif" alt="PortStat listing local dev servers on ports 4000, 3000, 5173 and 8000 with Pin, Open, Restart and Kill buttons" width="860" height="612">
+    </div>
+  </div>
+</header>
+
+<main>
   <section>
-    <h2>Everything listening on your machine, in one window</h2>
-    <p class="lead">Built for the moment a dev server won't start because something already holds its port.</p>
-    <div class="grid">
-      <div class="f"><b>Live tray badge</b><span>The tray icon counts active dev ports (3000, 5173, 8000, 8080…) and any port you pin.</span></div>
-      <div class="f"><b>Who owns the port</b><span>Process, PID, memory, uptime, the real command line and the project folder for every listening port.</span></div>
-      <div class="f"><b>Kill that stays killed</b><span>Stops the watcher too (<code>nodemon</code>, <code>uvicorn --reload</code>, Django/Flask reloaders), so the server doesn't come straight back.</span></div>
-      <div class="f"><b>Restart in place</b><span>Relaunches a server with its original command, folder and environment, then confirms the port comes back.</span></div>
-      <div class="f"><b>Docker and WSL aware</b><span>Docker ports show their container and stop with <code>docker stop</code>. Docker Desktop and WSL networking are never killed.</span></div>
-      <div class="f"><b>Safe by design</b><span>Critical Windows processes (<code>lsass.exe</code>, <code>svchost.exe</code>…) and PortStat itself are never terminated, even as admin.</span></div>
-      <div class="f"><b>Stop all dev servers</b><span>One action for the end of the day. It lists what it will stop, asks first, and skips database ports.</span></div>
-      <div class="f"><b>Free port finder</b><span>Finds an open port near 3000 and copies it to the clipboard. Pin and watch any custom port.</span></div>
-      <div class="f"><b>Command line too</b><span><code>PortStat.exe --list</code> and <code>PortStat.exe --kill 3000</code> for scripts and terminals.</span></div>
-      <div class="f"><b>Portable</b><span>One .exe. Settings and a small log sit next to it. Optional launch at login via a Startup shortcut, no registry edits.</span></div>
-      <div class="f"><b>No tracking</b><span>No account, no telemetry, no network calls. It only reads your local sockets and processes.</span></div>
-      <div class="f"><b>Keyboard first</b><span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> from anywhere, then arrows, <kbd>Enter</kbd> to open and <kbd>Del</kbd> to stop.</span></div>
+    <div class="wrap">
+      <div class="kicker">The problem</div>
+      <h2>You know this error. Here's the faster fix.</h2>
+      <p class="lead">An old dev server is still holding the port. Finding and stopping it by hand takes four commands, and a watcher like nodemon may start it again anyway.</p>
+      <div class="ba">
+        <div class="panel">
+          <h3><span class="tag bad">WITHOUT</span> The usual routine</h3>
+<pre class="term"><span class="p">&gt;</span> npm run dev
+<span class="e">Error: listen EADDRINUSE: address already in use :::3000</span>
+
+<span class="p">&gt;</span> netstat -ano | findstr :3000
+  TCP  0.0.0.0:3000  0.0.0.0:0  LISTENING  <span class="o">18244</span>
+<span class="p">&gt;</span> tasklist /FI "PID eq 18244"
+  node.exe   18244  Console  1   84,120 K   <span class="c"># which project?</span>
+<span class="p">&gt;</span> taskkill /PID 18244 /F
+  SUCCESS: The process with PID 18244 has been terminated.
+<span class="p">&gt;</span> npm run dev
+<span class="e">Error: listen EADDRINUSE  </span><span class="c"># nodemon restarted it</span></pre>
+          <div class="foot"><b class="bad">5 commands</b>, and the server came back.</div>
+        </div>
+        <div class="panel">
+          <h3><span class="tag ok">WITH PORTSTAT</span> One window, one click</h3>
+          <ul class="steps-mini">
+            <li><span class="n">1</span><span>Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> or click the tray icon.</span></li>
+            <li><span class="n">2</span><span>See <b>:3000 · node.exe</b> with its command, project folder, memory and uptime.</span></li>
+            <li><span class="n">3</span><span>Click <b>Kill</b>. PortStat stops the server <b>and</b> the nodemon watcher behind it, so the port stays free.</span></li>
+          </ul>
+          <div class="window" style="margin: 0 18px 18px; box-shadow:none">
+            <img class="content" src="img/screenshot.png" alt="PortStat row for port 3000 showing node.exe, vite, the project folder and Open, Restart and Kill buttons" width="860" height="612" loading="lazy">
+          </div>
+          <div class="foot"><b class="ok">1 click</b>, and you know exactly what you stopped.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="kicker">How it works</div>
+      <h2>Running in under a minute</h2>
+      <p class="lead">No installer, no setup. Download one file and run it.</p>
+      <div class="how">
+        <div class="s"><h3>Download and run</h3><p>Save <code>PortStat.exe</code> in any folder and double-click it. An icon appears in the tray with a count of active dev ports.</p></div>
+        <div class="s"><h3>See what's listening</h3><p>Click the icon or press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd>. Each port shows its process, command, project folder, memory and uptime.</p></div>
+        <div class="s"><h3>Open, restart or stop</h3><p>One button per action. Restart relaunches the server with its original command and checks the port comes back.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="kicker">Features</div>
+      <h2>Made for local development</h2>
+      <p class="lead">Node, Python, Go, .NET, Java, Docker: anything listening on a TCP port shows up.</p>
+      <div class="grid">
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h4"/></svg></div><h3>Live tray badge</h3><p>The tray icon shows how many dev ports are active (3000, 5173, 8000, 8080…) plus any port you pin.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div><h3>Know who owns the port</h3><p>Process, PID, the real command line and the project folder, so you know which app it is before you stop it.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></div><h3>Kill that stays killed</h3><p>Also stops the watcher (<code>nodemon</code>, <code>uvicorn --reload</code>, Django and Flask reloaders) that would start it again.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div><h3>Restart in place</h3><p>Relaunches with the original command, folder and environment in a new console, then confirms the port is back.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="4" height="4"/><rect x="8" y="10" width="4" height="4"/><rect x="13" y="10" width="4" height="4"/><rect x="8" y="5" width="4" height="4"/><path d="M2 15c1 4 5 5 10 5 6 0 9-3 10-8"/></svg></div><h3>Docker and WSL aware</h3><p>Docker ports show their container and stop with <code>docker stop</code>. Docker Desktop and WSL networking are never killed.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Safe by design</h3><p>Critical Windows processes (<code>lsass.exe</code>, <code>svchost.exe</code>…) are never stopped, even as admin. Stop All skips databases and asks first.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></div><h3>Keyboard first</h3><p><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> from anywhere, <kbd>Ctrl</kbd>+<kbd>F</kbd> to filter, <kbd>Enter</kbd> to open, <kbd>Del</kbd> to stop, <kbd>Esc</kbd> to hide.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6M12 19h8"/></svg></div><h3>Command line too</h3><p><code>PortStat.exe --list</code> and <code>PortStat.exe --kill 3000</code> for scripts and terminals.</p></div>
+        <div class="f"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 11l4 4 4-4"/><path d="M5 21h14"/></svg></div><h3>Portable and private</h3><p>One .exe, settings saved next to it. No account, no telemetry, no network calls. Optional start at login.</p></div>
+      </div>
     </div>
   </section>
 
   <section>
-    <h2>Keyboard shortcuts</h2>
-    <table>
-      <tr><td>Show / hide (global)</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd></td><td>Filter</td><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td></tr>
-      <tr><td>Move selection</td><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Open in browser</td><td><kbd>Enter</kbd></td></tr>
-      <tr><td>Stop selected server</td><td><kbd>Del</kbd></td><td>Rescan</td><td><kbd>F5</kbd></td></tr>
-      <tr><td>Hide to tray</td><td><kbd>Esc</kbd></td><td></td><td></td></tr>
-    </table>
-  </section>
-
-  <section>
-    <h2>Dev servers and Docker containers side by side</h2>
-    <div class="two">
-      <figure><img src="img/screenshot.png" alt="PortStat showing Node.js and Python dev servers with their commands and folders" loading="lazy" width="860" height="612"><figcaption>Node, Python and any other dev server</figcaption></figure>
-      <figure><img src="img/docker.png" alt="PortStat filtered to Docker containers orders-db and cache-redis" loading="lazy" width="860" height="612"><figcaption>Docker ports with container names</figcaption></figure>
+    <div class="wrap">
+      <div class="kicker">Screenshots</div>
+      <h2>Dev servers and containers side by side</h2>
+      <p class="lead">Filter by port, process or folder. Click a port to copy its URL, or the folder to open it in Explorer.</p>
+      <div class="shots">
+        <figure><div class="window"><img class="content" src="img/screenshot.png" alt="PortStat showing Node.js and Python dev servers with their commands and folders" loading="lazy" width="860" height="612"></div><figcaption>Node, Python and any other dev server</figcaption></figure>
+        <figure><div class="window"><img class="content" src="img/docker.png" alt="PortStat filtered to Docker containers orders-db and cache-redis" loading="lazy" width="860" height="612"></div><figcaption>Docker ports with their container names</figcaption></figure>
+      </div>
     </div>
   </section>
 
   <section>
-    <h2>Compared with the usual ways</h2>
-    <table class="cmp">
-      <tr><th></th><th>PortStat</th><th>netstat + taskkill</th><th>TCPView</th><th>npx kill-port</th></tr>
-      <tr><td>Tray icon and global hotkey</td><td class="yes">✓</td><td>–</td><td>–</td><td>–</td></tr>
-      <tr><td>Stops reloaders that respawn the server</td><td class="yes">✓</td><td>–</td><td>–</td><td>–</td></tr>
-      <tr><td>Shows the command and project folder</td><td class="yes">✓</td><td>–</td><td>–</td><td>–</td></tr>
-      <tr><td>Docker container aware</td><td class="yes">✓</td><td>–</td><td>–</td><td>–</td></tr>
-      <tr><td>Restart with the original command</td><td class="yes">✓</td><td>–</td><td>–</td><td>–</td></tr>
-      <tr><td>No Node.js required</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td>–</td></tr>
-    </table>
+    <div class="wrap">
+      <div class="kicker">Compare</div>
+      <h2>Compared with the usual tools</h2>
+      <p class="lead">TCPView and the terminal show who holds a port. PortStat is built around what you do next.</p>
+      <div class="tbl">
+        <table>
+          <tr><th></th><th class="us">PortStat</th><th>netstat + taskkill</th><th>TCPView</th><th>npx kill-port</th></tr>
+          <tr><td>Tray icon and global hotkey</td><td class="us y">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td>Shows the command and project folder</td><td class="us y">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td>Stops reloaders that restart the server</td><td class="us y">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td>Restart with the original command</td><td class="us y">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td>Docker container aware</td><td class="us y">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td>No Node.js required</td><td class="us y">✓</td><td class="y">✓</td><td class="y">✓</td><td class="no">—</td></tr>
+        </table>
+      </div>
+    </div>
   </section>
 
-  <section>
-    <h2>Set up in a minute</h2>
-    <ol>
-      <li><b>Download</b> <code>PortStat.exe</code> from the <a href="https://github.com/preraksh10/PortStat/releases/latest">latest release</a> and put it in any folder. It isn't code-signed yet, so the first time Windows may say "Windows protected your PC": click <b>More info → Run anyway</b>. Each release includes <code>SHA256SUMS.txt</code> to check the download.</li>
-      <li><b>Run it.</b> A tray icon appears with a count of active dev ports. Click it, or press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd>.</li>
-      <li><b>Stop, restart or open</b> any server from its row. Pin ports you care about so they're always listed first.</li>
-      <li><b>Optional:</b> Tools → Launch on Windows Login.</li>
-    </ol>
-    <p class="lead" style="margin-top:24px">Prefer the terminal?</p>
-<pre><span class="c"># every listening TCP port, with process and command</span>
-PortStat.exe --list
-<span class="c"># stop whatever serves :3000 (and the watcher that would restart it)</span>
-PortStat.exe --kill 3000</pre>
+  <section id="download">
+    <div class="wrap">
+      <div class="dl">
+        <div>
+          <div class="kicker" style="text-align:left">Download</div>
+          <h2>Get PortStat for Windows</h2>
+          <p class="lead">One portable file. Put it anywhere, double-click, done.</p>
+          <a class="btn primary big" href="https://github.com/preraksh10/PortStat/releases/latest/download/PortStat.exe" data-dl>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+            Download PortStat.exe
+          </a>
+          <ul class="facts">
+            <li><span class="ver">Version 1.0.0</span> · <span class="size">13.4 MB</span> · Windows 10 and 11 (64-bit)</li>
+            <li>Built from the public source by GitHub Actions</li>
+            <li>SHA256 checksum in <a href="https://github.com/preraksh10/PortStat/releases/latest">every release</a></li>
+            <li>Free and open source, MIT license</li>
+          </ul>
+        </div>
+        <div>
+          <div class="box">
+            <h4>"Windows protected your PC"?</h4>
+            <ol>
+              <li>PortStat isn't code-signed yet, so SmartScreen warns about it the first time.</li>
+              <li>Click <b>More info</b>, then <b>Run anyway</b>.</li>
+              <li>Windows remembers your choice for this file.</li>
+            </ol>
+          </div>
+          <div class="box">
+            <h4>Prefer Scoop?</h4>
+            <div class="cmd"><code>scoop bucket add preraksh10 https://github.com/preraksh10/scoop-bucket</code><button class="copy" type="button">Copy</button></div>
+            <div class="cmd"><code>scoop install preraksh10/portstat</code><button class="copy" type="button">Copy</button></div>
+          </div>
+          <div class="box">
+            <h4>Check the download (optional)</h4>
+            <div class="cmd"><code>(Get-FileHash .\PortStat.exe).Hash</code><button class="copy" type="button">Copy</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section id="faq">
-    <h2>FAQ</h2>
-    <div class="faq">
-      <details open><summary>How do I find which process is using a port on Windows?</summary><p>Without tools: run <code>netstat -ano | findstr :3000</code>, note the PID in the last column, then look it up with <code>tasklist /FI "PID eq 1234"</code>. With PortStat: open it from the tray (or press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd>) and every listening port is listed with its process, PID, command line and project folder.</p></details>
-      <details><summary>How do I fix EADDRINUSE / "port 3000 is already in use"?</summary><p>Another process is already listening on that port, often an old dev server left running. Stop it with <code>taskkill /PID &lt;pid&gt; /F</code>, click <b>Kill</b> on that port in PortStat, or run <code>PortStat.exe --kill 3000</code>.</p></details>
-      <details><summary>Why does my dev server come back after I kill it?</summary><p>Watchers such as <code>nodemon</code>, <code>uvicorn --reload</code> or Django's autoreloader restart the server when it exits. Killing only the process on the port lets them respawn it. PortStat detects the watcher and stops it together with the server.</p></details>
-      <details><summary>Does it work with Docker and WSL?</summary><p>Yes. Ports published by Docker show the container name and are stopped with <code>docker stop</code>. PortStat never kills Docker Desktop's backend or WSL's port relay, which would break every container and WSL port at once.</p></details>
-      <details><summary>Is PortStat free and safe to run?</summary><p>Free and open source under the MIT license. It never terminates critical Windows processes, makes no network calls, and keeps its settings in a <code>config.json</code> next to the exe. The source and the build workflow are on <a href="https://github.com/preraksh10/PortStat">GitHub</a>.</p></details>
+    <div class="wrap">
+      <div class="kicker">FAQ</div>
+      <h2>Questions</h2>
+      <p class="lead">Can't find an answer? <a href="https://github.com/preraksh10/PortStat/issues">Open an issue on GitHub</a>.</p>
+      <div class="faq">
+        <details open><summary>How do I find which process is using a port on Windows?</summary><p>Without tools: run <code>netstat -ano | findstr :3000</code>, note the PID in the last column, then look it up with <code>tasklist /FI "PID eq 1234"</code>. With PortStat: open it from the tray (or press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd>) and every listening port is listed with its process, PID, command line and project folder.</p></details>
+        <details><summary>How do I fix EADDRINUSE / "port 3000 is already in use"?</summary><p>Another process is already listening on that port, often an old dev server left running. Stop it with <code>taskkill /PID &lt;pid&gt; /F</code>, click <b>Kill</b> on that port in PortStat, or run <code>PortStat.exe --kill 3000</code>.</p></details>
+        <details><summary>Why does my dev server come back after I kill it?</summary><p>Watchers such as <code>nodemon</code>, <code>uvicorn --reload</code> or Django's autoreloader restart the server when it exits. Killing only the process on the port lets them respawn it. PortStat detects the watcher and stops it together with the server.</p></details>
+        <details><summary>Windows says "Windows protected your PC". Is PortStat safe?</summary><p>PortStat isn't code-signed yet, so Windows SmartScreen warns about any new unsigned exe. Click <b>More info</b>, then <b>Run anyway</b>. The exe is built from the <a href="https://github.com/preraksh10/PortStat">public source</a> by GitHub Actions, and each release includes <code>SHA256SUMS.txt</code> so you can check the download.</p></details>
+        <details><summary>Does it work with Docker and WSL?</summary><p>Yes. Ports published by Docker show the container name and are stopped with <code>docker stop</code>. PortStat never kills Docker Desktop's backend or WSL's port relay, which would break every container and WSL port at once.</p></details>
+        <details><summary>Is PortStat free?</summary><p>Yes. It's free and open source under the MIT license, with no account, no telemetry and no network calls. It never terminates critical Windows processes such as <code>lsass.exe</code> or <code>svchost.exe</code>.</p></details>
+      </div>
     </div>
   </section>
 
-  <footer>
-    Made by <a href="https://github.com/preraksh10">Prerak Shah</a> · <a href="https://github.com/preraksh10/PortStat/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/preraksh10/PortStat/issues">Report an issue</a>
-  </footer>
-</div>
+  <div class="final wrap">
+    <h2>Stop hunting for PIDs.</h2>
+    <p>Free, open source, and one click away.</p>
+    <a class="btn primary big" href="https://github.com/preraksh10/PortStat/releases/latest/download/PortStat.exe" data-dl>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+      Download PortStat.exe
+    </a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Made by <a href="https://github.com/preraksh10">Prerak Shah</a> · <a href="https://github.com/preraksh10/PortStat/blob/main/LICENSE">MIT License</a></span>
+    <span><a href="https://github.com/preraksh10/PortStat">Source</a> · <a href="https://github.com/preraksh10/PortStat/releases">Releases</a> · <a href="https://github.com/preraksh10/PortStat/issues">Report an issue</a></span>
+  </div>
+</footer>
+
+<script>
+  // Copy buttons.
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.parentElement.querySelector("code").textContent;
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = "Copied"; btn.classList.add("done");
+        setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1500);
+      });
+    });
+  });
+  // Show the latest version and size; the static text above is the fallback.
+  fetch("https://api.github.com/repos/preraksh10/PortStat/releases/latest")
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) {
+      if (!rel) return;
+      var exe = (rel.assets || []).filter(function (a) { return a.name === "PortStat.exe"; })[0];
+      document.querySelectorAll(".ver").forEach(function (el) { el.textContent = "Version " + rel.tag_name.replace(/^v/, ""); });
+      if (exe) document.querySelectorAll(".size").forEach(function (el) { el.textContent = (exe.size / 1048576).toFixed(1) + " MB"; });
+    })
+    .catch(function () {});
+</script>
 </body>
 </html>
