@@ -2,9 +2,11 @@
 
 **Port 3000 already in use? `EADDRINUSE`?** PortStat is a small Windows system-tray app that shows every local dev server listening on a TCP port and lets you open, restart or stop it in one click. No more `netstat -ano | findstr :3000` and `taskkill /PID … /F`.
 
-![PortStat demo: list of local dev servers with Open, Restart and Kill buttons](docs/demo.gif)
+![PortStat demo: list of local dev servers with Open, Restart and Kill buttons](assets/screenshots/demo.gif)
 
 **[⬇ Download PortStat.exe](https://github.com/preraksh10/PortStat/releases/latest)** — portable, no installer, Windows 10/11.
+
+**Website:** https://preraksh10.github.io/PortStat/
 
 ## Features
 
@@ -131,6 +133,8 @@ src/
   ui_popup.py  CustomTkinter window
 tests/         unit tests (python -m unittest)
 scripts/       build script, icon generator
+website/       GitHub Pages site (deployed by .github/workflows/pages.yml)
+assets/        app icon, README screenshots
 packaging/     winget and Scoop manifests
 ```
 

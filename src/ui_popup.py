@@ -13,9 +13,9 @@ import threading
 import time
 import tkinter as tk
 import webbrowser
-from tkinter import messagebox
 from collections.abc import Callable
 from pathlib import Path
+from tkinter import messagebox
 from typing import TypeVar
 
 import customtkinter as ctk
@@ -195,7 +195,7 @@ class PortPopupWindow(ctk.CTk):
         def runner() -> None:
             try:
                 result = work()
-            except Exception as exc:  # noqa: BLE001 - surface any failure in the UI
+            except Exception as exc:
                 log.exception("background action failed: %s", busy_message)
                 error = f"Action failed: {exc}"
 
@@ -902,7 +902,7 @@ class PortPopupWindow(ctk.CTk):
         def runner() -> None:
             try:
                 entries: list[PortProcessInfo] | None = self._scanner.scan()
-            except Exception:  # noqa: BLE001 - reported in the UI and the log
+            except Exception:
                 log.exception("scan failed")
                 entries = None
             self.post(lambda: self._on_scan_done(entries))

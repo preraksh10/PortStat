@@ -6,7 +6,7 @@ from pathlib import Path
 # Allow running as ``python scripts/generate_ico.py`` from any directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.tray import TrayController  # noqa: E402
+from src.tray import TrayController
 
 
 def generate_ico() -> None:

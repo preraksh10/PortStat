@@ -11,7 +11,7 @@ from unittest import mock
 from src import config, killer
 
 
-def fake_nuitka(containing_dir: str, original_argv0: str | None):  # noqa: ANN201
+def fake_nuitka(containing_dir: str, original_argv0: str | None):
     """Simulate a Nuitka build by defining ``__compiled__`` in ``src.config``."""
     compiled = SimpleNamespace(containing_dir=containing_dir, original_argv0=original_argv0)
     return mock.patch.dict(config.__dict__, {"__compiled__": compiled})

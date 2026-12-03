@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google Search Console: add https://preraksh10.github.io/PortStat/ as a URL-prefix property,
+     choose "HTML tag", and paste the tag it gives you on the next line. -->
+<!-- <meta name="google-site-verification" content="PASTE-YOUR-TOKEN-HERE" /> -->
+<!-- Bing Webmaster Tools: easiest is "Import from Google Search Console". Or paste its tag here: -->
+<!-- <meta name="msvalidate.01" content="PASTE-YOUR-TOKEN-HERE" /> -->
+<title>PortStat – see and stop what's using a port on Windows (kill port 3000, fix EADDRINUSE)</title>
+<meta name="description" content="Port 3000 already in use? PortStat is a free, open-source Windows tray app that shows which process is using each port and lets you open, restart or kill local dev servers in one click. Docker and WSL aware. Portable .exe, no install.">
+<meta name="keywords" content="kill process on port windows, port already in use, EADDRINUSE windows, find process using port, netstat taskkill gui, kill port 3000, localhost dev server manager, TCPView alternative, kill-port alternative, Windows tray app">
+<link rel="canonical" href="https://preraksh10.github.io/PortStat/">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="256x256" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<meta name="theme-color" content="#0e0f13">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PortStat">
+<meta property="og:title" content="PortStat – see and stop what's using a port on Windows">
+<meta property="og:description" content="Port 3000 already in use? One click to open, restart or kill the local server behind it. Free, open source, portable.">
+<meta property="og:url" content="https://preraksh10.github.io/PortStat/">
+<meta property="og:image" content="https://preraksh10.github.io/PortStat/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PortStat window listing local dev servers with Open, Restart and Kill buttons">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PortStat – see and stop what's using a port on Windows">
+<meta name="twitter:description" content="Port 3000 already in use? One click to open, restart or kill the local server behind it.">
+<meta name="twitter:image" content="https://preraksh10.github.io/PortStat/img/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"PortStat","operatingSystem":"Windows 10, Windows 11","applicationCategory":"DeveloperApplication","description":"Windows system-tray app to see which process is using a TCP port and open, restart or stop local dev servers in one click.","softwareVersion":"1.0.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Prerak Shah","url":"https://github.com/preraksh10"},"downloadUrl":"https://github.com/preraksh10/PortStat/releases/latest","codeRepository":"https://github.com/preraksh10/PortStat","screenshot":"https://preraksh10.github.io/PortStat/img/og.png","image":"https://preraksh10.github.io/PortStat/img/icon.png"}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How do I find which process is using a port on Windows?","acceptedAnswer":{"@type":"Answer","text":"Without tools: run netstat -ano | findstr :3000 in a terminal, note the PID in the last column, then look it up with tasklist /FI \"PID eq 1234\". With PortStat: open it from the tray (or press Ctrl+Alt+P) and every listening port is listed with its process, PID, command line and project folder."}},
+{"@type":"Question","name":"How do I fix EADDRINUSE / port 3000 is already in use on Windows?","acceptedAnswer":{"@type":"Answer","text":"Another process is already listening on that port, often an old dev server. Stop it with taskkill /PID <pid> /F, or in PortStat click Kill on that port. You can also run PortStat.exe --kill 3000 from a terminal."}},
+{"@type":"Question","name":"Why does my dev server come back after I kill it?","acceptedAnswer":{"@type":"Answer","text":"Watchers such as nodemon, uvicorn --reload or Django's autoreloader restart the server when it exits. Killing only the process on the port lets them respawn it. PortStat detects the watcher and stops it together with the server."}},
+{"@type":"Question","name":"Does PortStat work with Docker and WSL?","acceptedAnswer":{"@type":"Answer","text":"Yes. Ports published by Docker are shown with the container name and stopped with docker stop. PortStat never kills Docker Desktop's backend or WSL's port relay, which would break every container and WSL port at once."}},
+{"@type":"Question","name":"Is PortStat free and safe to run?","acceptedAnswer":{"@type":"Answer","text":"PortStat is free and open source under the MIT license. It never terminates critical Windows processes such as lsass.exe or svchost.exe, makes no network calls, and stores its settings next to the exe."}}
+]}
+</script>
+<style>
+  :root { --bg:#0e0f13; --fg:#f2f2f7; --muted:#a1a1a8; --card:#15161a; --line:rgba(255,255,255,.08); --accent:#4c8dff; --danger:#e5484d; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 16px/1.55 "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; background: radial-gradient(1200px 600px at 50% -200px, #1b2a52 0%, var(--bg) 60%); color: var(--fg); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  nav { display:flex; align-items:center; gap:10px; padding:20px 0; font-weight:600; }
+  nav img { width:28px; height:28px; }
+  nav .sp { flex:1; }
+  nav a.gh { color: var(--muted); font-weight:500; margin-left: 18px; }
+  header { text-align:center; padding: 48px 0 36px; }
+  header img.logo { width: 96px; height: 96px; }
+  h1 { font-size: clamp(32px, 5vw, 52px); line-height:1.1; margin: 16px 0 12px; letter-spacing: -1px; }
+  .sub { color: var(--muted); font-size: 19px; max-width: 720px; margin: 0 auto 28px; }
+  .cta { display:inline-flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding: 12px 22px; border-radius: 10px; font-weight:600; }
+  .btn:hover { text-decoration: none; filter: brightness(1.1); }
+  .btn.primary { background: var(--accent); color:#0b0d12; }
+  .btn.ghost { border:1px solid var(--line); color: var(--fg); }
+  .note { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .shot { margin: 40px auto 0; max-width: 860px; border-radius: 12px; overflow:hidden; border:1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+  .shot img { display:block; width:100%; height:auto; }
+  section { padding: 64px 0 0; }
+  h2 { font-size: 28px; margin: 0 0 20px; text-align:center; letter-spacing:-.3px; }
+  .lead { color: var(--muted); text-align:center; max-width: 720px; margin: -8px auto 24px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
+  .f { background: var(--card); border:1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .f b { display:block; margin-bottom:4px; }
+  .f span { color: var(--muted); font-size: 15px; }
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .two figure { margin:0; }
+  .two figcaption { color: var(--muted); font-size: 14px; text-align:center; margin-top: 8px; }
+  .two img { width:100%; height:auto; border-radius: 10px; border:1px solid var(--line); }
+  table { margin: 0 auto; border-collapse: collapse; color: var(--muted); font-size: 15px; }
+  td, th { padding: 6px 14px; border-bottom: 1px solid var(--line); }
+  td:first-child { color: var(--fg); }
+  th { color: var(--fg); font-weight: 600; text-align: left; }
+  table.cmp td:not(:first-child), table.cmp th:not(:first-child) { text-align: center; }
+  .yes { color: #46c37b; font-weight: 700; }
+  kbd { font: 13px Consolas, "SF Mono", Menlo, monospace; background: var(--card); border:1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--fg); }
+  ol { max-width: 720px; margin: 0 auto; color: var(--muted); }
+  ol li { margin-bottom: 10px; } ol b { color: var(--fg); }
+  code { font-family: Consolas, "SF Mono", Menlo, monospace; background: var(--card); padding: 2px 6px; border-radius: 5px; font-size: 14px; color: var(--fg); }
+  pre { max-width: 720px; margin: 0 auto; background: var(--card); border:1px solid var(--line); border-radius: 10px; padding: 14px 18px; overflow-x: auto; font: 14px/1.6 Consolas, "SF Mono", Menlo, monospace; }
+  pre .c { color: var(--muted); }
+  .faq { max-width: 760px; margin: 0 auto; }
+  details { background: var(--card); border:1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+  footer { text-align:center; color: var(--muted); font-size: 14px; padding: 64px 0 40px; }
+  @media (max-width: 720px) { .two { grid-template-columns: 1fr; } .wrap { padding: 0 16px; } nav a.gh { margin-left: 10px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><img src="img/icon.png" alt=""> PortStat <span class="sp"></span><a class="gh" href="#faq">FAQ</a><a class="gh" href="https://github.com/preraksh10/PortStat">GitHub</a></nav>
+  <header>
+    <img class="logo" src="img/icon.png" alt="PortStat app icon" width="96" height="96">
+    <h1>Port 3000 already in use?<br>See what's on it. Stop it in one click.</h1>
+    <p class="sub">PortStat is a small Windows tray app that lists every local dev server listening on a TCP port, with its process, command and project folder. Open it in the browser, restart it, or kill it, without <code>netstat -ano</code> and <code>taskkill</code>.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/preraksh10/PortStat/releases/latest">Download for Windows (.exe)</a>
+      <a class="btn ghost" href="https://github.com/preraksh10/PortStat">View source on GitHub</a>
+    </div>
+    <div class="note">Free and open source (MIT) · Windows 10/11 · portable, no installer · 13 MB</div>
+    <div class="shot"><img src="img/demo.gif" alt="PortStat listing local dev servers on ports 4000, 3000, 5173 and 8000 with Pin, Open, Restart and Kill buttons" width="860" height="612"></div>
+  </header>
+
+  <section>
+    <h2>Everything listening on your machine, in one window</h2>
+    <p class="lead">Built for the moment a dev server won't start because something already holds its port.</p>
+    <div class="grid">
+      <div class="f"><b>Live tray badge</b><span>The tray icon counts active dev ports (3000, 5173, 8000, 8080…) and any port you pin.</span></div>
+      <div class="f"><b>Who owns the port</b><span>Process, PID, memory, uptime, the real command line and the project folder for every listening port.</span></div>
+      <div class="f"><b>Kill that stays killed</b><span>Stops the watcher too (<code>nodemon</code>, <code>uvicorn --reload</code>, Django/Flask reloaders), so the server doesn't come straight back.</span></div>
+      <div class="f"><b>Restart in place</b><span>Relaunches a server with its original command, folder and environment, then confirms the port comes back.</span></div>
+      <div class="f"><b>Docker and WSL aware</b><span>Docker ports show their container and stop with <code>docker stop</code>. Docker Desktop and WSL networking are never killed.</span></div>
+      <div class="f"><b>Safe by design</b><span>Critical Windows processes (<code>lsass.exe</code>, <code>svchost.exe</code>…) and PortStat itself are never terminated, even as admin.</span></div>
+      <div class="f"><b>Stop all dev servers</b><span>One action for the end of the day. It lists what it will stop, asks first, and skips database ports.</span></div>
+      <div class="f"><b>Free port finder</b><span>Finds an open port near 3000 and copies it to the clipboard. Pin and watch any custom port.</span></div>
+      <div class="f"><b>Command line too</b><span><code>PortStat.exe --list</code> and <code>PortStat.exe --kill 3000</code> for scripts and terminals.</span></div>
+      <div class="f"><b>Portable</b><span>One .exe. Settings and a small log sit next to it. Optional launch at login via a Startup shortcut, no registry edits.</span></div>
+      <div class="f"><b>No tracking</b><span>No account, no telemetry, no network calls. It only reads your local sockets and processes.</span></div>
+      <div class="f"><b>Keyboard first</b><span><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> from anywhere, then arrows, <kbd>Enter</kbd> to open and <kbd>Del</kbd> to stop.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Keyboard shortcuts</h2>
+    <table>
+      <tr><td>Show / hide (global)</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd></td><td>Filter</td><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td></tr>
+      <tr><td>Move selection</td><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Open in browser</td><td><kbd>Enter</kbd></td></tr>
+      <tr><td>Stop selected server</td><td><kbd>Del</kbd></td><td>Rescan</td><td><kbd>F5</kbd></td></tr>
+      <tr><td>Hide to tray</td><td><kbd>Esc</kbd></td><td></td><td></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Dev servers and Docker containers side by side</h2>
+    <div class="two">
+      <figure><img src="img/screenshot.png" alt="PortStat showing Node.js and Python dev servers with their commands and folders" loading="lazy" width="860" height="612"><figcaption>Node, Python and any other dev server</figcaption></figure>
+      <figure><img src="img/docker.png" alt="PortStat filtered to Docker containers orders-db and cache-redis" loading="lazy" width="860" height="612"><figcaption>Docker ports with container names</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Compared with the usual ways</h2>
+    <table class="cmp">
+      <tr><th></th><th>PortStat</th><th>netstat + taskkill</th><th>TCPView</th><th>npx kill-port</th></tr>
+      <tr><td>Tray icon and global hotkey</td><td class="yes">✓</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>Stops reloaders that respawn the server</td><td class="yes">✓</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>Shows the command and project folder</td><td class="yes">✓</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>Docker container aware</td><td class="yes">✓</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>Restart with the original command</td><td class="yes">✓</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>No Node.js required</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td>–</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Set up in a minute</h2>
+    <ol>
+      <li><b>Download</b> <code>PortStat.exe</code> from the <a href="https://github.com/preraksh10/PortStat/releases/latest">latest release</a> and put it in any folder. It isn't code-signed yet, so the first time Windows may say "Windows protected your PC": click <b>More info → Run anyway</b>. Each release includes <code>SHA256SUMS.txt</code> to check the download.</li>
+      <li><b>Run it.</b> A tray icon appears with a count of active dev ports. Click it, or press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd>.</li>
+      <li><b>Stop, restart or open</b> any server from its row. Pin ports you care about so they're always listed first.</li>
+      <li><b>Optional:</b> Tools → Launch on Windows Login.</li>
+    </ol>
+    <p class="lead" style="margin-top:24px">Prefer the terminal?</p>
+<pre><span class="c"># every listening TCP port, with process and command</span>
+PortStat.exe --list
+<span class="c"># stop whatever serves :3000 (and the watcher that would restart it)</span>
+PortStat.exe --kill 3000</pre>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <div class="faq">
+      <details open><summary>How do I find which process is using a port on Windows?</summary><p>Without tools: run <code>netstat -ano | findstr :3000</code>, note the PID in the last column, then look it up with <code>tasklist /FI "PID eq 1234"</code>. With PortStat: open it from the tray (or press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd>) and every listening port is listed with its process, PID, command line and project folder.</p></details>
+      <details><summary>How do I fix EADDRINUSE / "port 3000 is already in use"?</summary><p>Another process is already listening on that port, often an old dev server left running. Stop it with <code>taskkill /PID &lt;pid&gt; /F</code>, click <b>Kill</b> on that port in PortStat, or run <code>PortStat.exe --kill 3000</code>.</p></details>
+      <details><summary>Why does my dev server come back after I kill it?</summary><p>Watchers such as <code>nodemon</code>, <code>uvicorn --reload</code> or Django's autoreloader restart the server when it exits. Killing only the process on the port lets them respawn it. PortStat detects the watcher and stops it together with the server.</p></details>
+      <details><summary>Does it work with Docker and WSL?</summary><p>Yes. Ports published by Docker show the container name and are stopped with <code>docker stop</code>. PortStat never kills Docker Desktop's backend or WSL's port relay, which would break every container and WSL port at once.</p></details>
+      <details><summary>Is PortStat free and safe to run?</summary><p>Free and open source under the MIT license. It never terminates critical Windows processes, makes no network calls, and keeps its settings in a <code>config.json</code> next to the exe. The source and the build workflow are on <a href="https://github.com/preraksh10/PortStat">GitHub</a>.</p></details>
+    </div>
+  </section>
+
+  <footer>
+    Made by <a href="https://github.com/preraksh10">Prerak Shah</a> · <a href="https://github.com/preraksh10/PortStat/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/preraksh10/PortStat/issues">Report an issue</a>
+  </footer>
+</div>
+</body>
+</html>

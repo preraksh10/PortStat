@@ -13,7 +13,12 @@ from unittest import mock
 
 import psutil
 
-from src.config import DEFAULT_WINDOW_WIDTH, MIN_WINDOW_WIDTH, ConfigManager, PortProcessInfo
+from src.config import (
+    DEFAULT_WINDOW_WIDTH,
+    MIN_WINDOW_WIDTH,
+    ConfigManager,
+    PortProcessInfo,
+)
 from src.killer import KillResult, protection_reason, stop_entry
 from src.scanner import PortScanner, filter_entries, parse_docker_ports
 
