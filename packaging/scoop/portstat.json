@@ -1,0 +1,30 @@
+{
+    "version": "1.0.0",
+    "description": "See and stop what's using a port on Windows: a tray app for local dev servers.",
+    "homepage": "https://github.com/preraksh10/PortStat",
+    "license": "MIT",
+    "url": "https://github.com/preraksh10/PortStat/releases/download/v1.0.0/PortStat.exe",
+    "hash": "9b3994aa76de42b6877f1a99c47364530275eb8735be12284ce3b2ad9e40628f",
+    "bin": [
+        [
+            "PortStat.exe",
+            "portstat"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "PortStat.exe",
+            "PortStat"
+        ]
+    ],
+    "notes": "Settings (config.json) are stored next to PortStat.exe and reset when Scoop updates the app.",
+    "checkver": {
+        "github": "https://github.com/preraksh10/PortStat"
+    },
+    "autoupdate": {
+        "url": "https://github.com/preraksh10/PortStat/releases/download/v$version/PortStat.exe",
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    }
+}
