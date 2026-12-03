@@ -36,7 +36,14 @@
 
 ### winget / Scoop
 
-Coming soon: `winget install preraksh10.PortStat` and `scoop install portstat`.
+**Scoop:**
+
+```powershell
+scoop bucket add preraksh10 https://github.com/preraksh10/scoop-bucket
+scoop install preraksh10/portstat
+```
+
+**winget:** `winget install preraksh10.PortStat` (pending review).
 
 ### From source
 
