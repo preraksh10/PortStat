@@ -4,7 +4,7 @@
 
 ![PortStat demo: list of local dev servers with Open, Restart and Kill buttons](assets/screenshots/demo.gif)
 
-**[⬇ Download PortStat.exe](https://github.com/preraksh10/PortStat/releases/latest)** — portable, no installer, Windows 10/11.
+**[⬇ Download PortStat.exe](https://github.com/preraksh10/PortStat/releases/latest/download/PortStat.exe)** — portable, no installer, Windows 10/11.
 
 **Website:** https://preraksh10.github.io/PortStat/
 
@@ -25,7 +25,7 @@
 
 ### Download (recommended)
 
-1. Download `PortStat.exe` from the [latest release](https://github.com/preraksh10/PortStat/releases/latest).
+1. [Download `PortStat.exe`](https://github.com/preraksh10/PortStat/releases/latest/download/PortStat.exe) (always the latest release).
 2. Put it in any folder you like (settings are saved next to it) and run it.
 
 **Windows SmartScreen:** the exe isn't code-signed yet, so Windows may show "Windows protected your PC". Click **More info → Run anyway**. You can check the download against `SHA256SUMS.txt` from the same release:
