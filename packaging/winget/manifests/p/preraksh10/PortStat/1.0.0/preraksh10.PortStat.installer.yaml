@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+
+PackageIdentifier: preraksh10.PortStat
+PackageVersion: 1.0.0
+InstallerType: portable
+Commands:
+- portstat
+MinimumOSVersion: 10.0.17763.0
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/preraksh10/PortStat/releases/download/v1.0.0/PortStat.exe
+  InstallerSha256: 9B3994AA76DE42B6877F1A99C47364530275EB8735BE12284CE3B2AD9E40628F
+ManifestType: installer
+ManifestVersion: 1.9.0
